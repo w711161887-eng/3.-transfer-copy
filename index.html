@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#126b50">
+  <title>نسخ رقم الحوالة</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #f3f6f5; color: #17221e; font-family: Tahoma, Arial, sans-serif; }
+    main { width: min(100%, 420px); padding: 28px 22px; background: #fff; border: 1px solid #e3eae6; border-radius: 18px; box-shadow: 0 12px 35px #183c2b12; text-align: center; }
+    h1 { margin: 0 0 10px; font-size: 23px; }
+    p { margin: 0 0 22px; color: #617069; line-height: 1.7; }
+    #number { direction: ltr; font-size: 30px; font-weight: 700; letter-spacing: 2px; padding: 16px 10px; margin: 0 0 18px; border: 1px dashed #b8c9c0; border-radius: 12px; background: #f7faf8; user-select: all; }
+    button { width: 100%; border: 0; border-radius: 12px; padding: 15px; background: #126b50; color: white; font-size: 17px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #status { min-height: 25px; margin-top: 14px; color: #126b50; font-size: 14px; }
+    .hint { margin-top: 14px; font-size: 12px; color: #87938d; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>رقم الحوالة</h1>
+    <p>اضغط الزر لنسخ رقم الحوالة فقط.</p>
+    <div id="number" aria-live="polite">—</div>
+    <button id="copy" type="button" disabled>نسخ رقم الحوالة</button>
+    <div id="status" role="status"></div>
+    <div class="hint">إذا لم يعمل النسخ، اضغط مطولاً على الرقم لتحديده ونسخه.</div>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const raw = params.get('id') || '';
+    const digits = raw.replace(/\D/g, '');
+    const numberEl = document.getElementById('number');
+    const copyBtn = document.getElementById('copy');
+    const statusEl = document.getElementById('status');
+    if (/^\d{10}$/.test(digits)) {
+      numberEl.textContent = digits;
+      copyBtn.disabled = false;
+    } else {
+      numberEl.textContent = 'رقم غير صالح';
+      statusEl.textContent = 'يجب أن يحتوي الرابط على رقم حوالة من 10 أرقام.';
+    }
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(digits);
+        statusEl.textContent = 'تم نسخ رقم الحوالة.';
+      } catch (e) {
+        const field = document.createElement('textarea');
+        field.value = digits;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const ok = document.execCommand('copy');
+        field.remove();
+        statusEl.textContent = ok ? 'تم نسخ رقم الحوالة.' : 'تعذر النسخ تلقائياً؛ اضغط مطولاً على الرقم لنسخه.';
+      }
+    });
+  </script>
+</body>
+</html>
